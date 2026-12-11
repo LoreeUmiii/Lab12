@@ -59,7 +59,8 @@ class Controller:
         self._view.page.update()
 
     """Implementare la parte di ricerca del cammino minimo"""
-    # TODO
+    # Implementato...
+
     # Controlli per la Soglia:
     def handle_soglia(self):
         if self._model.G.number_of_edges() == 0:
@@ -80,7 +81,7 @@ class Controller:
         return soglia
 
     # Cammini Minimi: Entrambi Dijkstra - Recursive
-    """
+    # 1.Dijkstra:
     def handle_cammino_minimo(self, e):
         # Controlli Generali: handle_soglia
         soglia = self.handle_soglia()
@@ -109,6 +110,7 @@ class Controller:
         self._view.page.update()
 
     """
+    # 1.Ricorsione:
     def handle_cammino_minimo(self, e):
         # Controlli Generali: handle_soglia
         soglia = self.handle_soglia()
@@ -136,7 +138,7 @@ class Controller:
 
         self._view.page.update()
 
-
+    """
 
 
 

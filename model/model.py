@@ -3,7 +3,7 @@ from database.dao import DAO
 from model.rotta import Rotta
 
 
-
+# Variabile globale per il calcolo per i pesi
 FATTORE_STRADA = {
     "autostrada" : 1.0,
     "statale" : 1.5,
@@ -13,7 +13,7 @@ FATTORE_STRADA = {
 class Model:
     def __init__(self):
         """Definire le strutture dati utili"""
-        # TODO
+        # Implementato
         self.G = nx.Graph()
 
 
@@ -91,7 +91,7 @@ class Model:
         return minori, maggiori
 
     """Implementare la parte di ricerca del cammino minimo"""
-    # TODO
+    # Implementato...
 
     # Prende il grafo con archi sopra una certa soglia
     def path_by_soglia(self, soglia):
@@ -136,7 +136,7 @@ class Model:
 
             if len(current_path) >= 3 and current_weigth < best_state["weigth"]:
                 best_state["weigth"] = current_weigth
-                best_state["path"] = current_path
+                best_state["path"] = current_path.copy()
 
             for neighbour in grafo_soglia.neighbors(current):
                 if neighbour not in visited:
