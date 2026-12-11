@@ -1,9 +1,19 @@
 import networkx as nx
+from database.dao import DAO
+from model.rotta import Rotta
+
+
+FATTORE_STRADA = {
+    "autostrada" : 1.0,
+    "statale" : 1.5,
+    "sterrata" : 2.0,
+}
 
 class Model:
     def __init__(self):
         """Definire le strutture dati utili"""
         # TODO
+        self.grafo = nx.Graph()
 
     def build_weighted_graph(self, year: int):
         """
@@ -11,7 +21,31 @@ class Model:
         come argomento.
         Il peso del grafo è dato dal prodotto "distanza * fattore_strada"
         """
-        # TODO
+        # Implementato...
+
+        # pulisco quello che avevo prima
+        self.grafo.clear()
+        rotte = DAO.get_all_rotte(year)
+
+        for rotta in rotte:
+            s1 = rotta.id_magazzino1
+            s2 = rotta.id_magazzino2
+
+            if s1 is not None and s2 is not None:
+                self.grafo.add_node(s1)
+                self.grafo.add_node(s2)
+
+                fattore_strada = FATTORE_STRADA.get(rotta.tipo_strada.strip().lower(), 1.0)
+                peso = float(rotta.distanza) * fattore_strada
+
+                if self.grafo.has_edge(s1, s2):
+                    if peso < self.grafo[s1][s2]["weight"]:
+                        self.grafo[s1][s2]["weight"] = peso
+                        self.grafo[s1][s2]["rotta"] = rotta
+                else:
+                    self.grafo.add_edge(s1, s2, weight=peso, rotta=rotta)
+
+        return self.grafo
 
     def get_edges_weight_min_max(self):
         """
@@ -19,7 +53,22 @@ class Model:
         :return: il peso minimo degli archi nel grafo
         :return: il peso massimo degli archi nel grafo
         """
-        # TODO
+        # Implementato - vedere il return meglio
+        if self.grafo.number_of_nodes() == 0:
+            return None,None
+        # list comprehension:
+        pesi = [ dati["weight"] for s1,s2,dati in self.grafo.edges(data=True) ]
+
+        """ Metodo meno compatto
+        pesi = []
+        for s1, s2, dati in self.grafo.edges(data=True):
+            pesi.append(dati["weight"])
+        min_peso = min(pesi)
+        max_peso = max(pesi) """
+
+        return f"Peso min: {min(pesi)} - Peso max: {max(pesi)}"
+
+
 
     def count_edges_by_threshold(self, soglia):
         """
