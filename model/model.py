@@ -13,7 +13,7 @@ class Model:
     def __init__(self):
         """Definire le strutture dati utili"""
         # TODO
-        self.grafo = nx.Graph()
+        self.G = nx.Graph()
 
     def build_weighted_graph(self, year: int):
         """
@@ -24,7 +24,7 @@ class Model:
         # Implementato...
 
         # pulisco quello che avevo prima
-        self.grafo.clear()
+        self.G.clear()
         rotte = DAO.get_all_rotte(year)
 
         for rotta in rotte:
@@ -32,20 +32,20 @@ class Model:
             s2 = rotta.id_magazzino2
 
             if s1 is not None and s2 is not None:
-                self.grafo.add_node(s1)
-                self.grafo.add_node(s2)
+                self.G.add_node(s1)
+                self.G.add_node(s2)
 
                 fattore_strada = FATTORE_STRADA.get(rotta.tipo_strada.strip().lower(), 1.0)
                 peso = float(rotta.distanza) * fattore_strada
 
-                if self.grafo.has_edge(s1, s2):
-                    if peso < self.grafo[s1][s2]["weight"]:
-                        self.grafo[s1][s2]["weight"] = peso
-                        self.grafo[s1][s2]["rotta"] = rotta
+                if self.G.has_edge(s1, s2):
+                    if peso < self.G[s1][s2]["weight"]:
+                        self.G[s1][s2]["weight"] = peso
+                        self.G[s1][s2]["rotta"] = rotta
                 else:
-                    self.grafo.add_edge(s1, s2, weight=peso, rotta=rotta)
+                    self.G.add_edge(s1, s2, weight=peso, rotta=rotta)
 
-        return self.grafo
+        return self.G
 
     def get_edges_weight_min_max(self):
         """
@@ -54,10 +54,10 @@ class Model:
         :return: il peso massimo degli archi nel grafo
         """
         # Implementato - vedere il return meglio
-        if self.grafo.number_of_nodes() == 0:
+        if self.G.number_of_nodes() == 0:
             return None,None
         # list comprehension:
-        pesi = [ dati["weight"] for s1,s2,dati in self.grafo.edges(data=True) ]
+        pesi = [ dati["weight"] for s1,s2,dati in self.G.edges(data=True) ]
 
         """ Metodo meno compatto
         pesi = []
@@ -66,7 +66,7 @@ class Model:
         min_peso = min(pesi)
         max_peso = max(pesi) """
 
-        return f"Peso min: {min(pesi)} - Peso max: {max(pesi)}"
+        return min(pesi), max(pesi)
 
 
 
@@ -77,7 +77,17 @@ class Model:
         :return minori: archi con peso < soglia
         :return maggiori: archi con peso > soglia
         """
-        # TODO
+        # Implementato - controllare i vari return
+        minori = 0
+        maggiori = 0
+        for s1,s2, edge in self.G.edges(data=True):
+            peso = edge["weight"]
+            if peso < soglia:
+                minori += 1
+            elif peso > soglia:
+                maggiori += 1
+        return minori, maggiori
+
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
