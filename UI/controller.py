@@ -60,4 +60,87 @@ class Controller:
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
+    # Controlli per la Soglia:
+    def handle_soglia(self):
+        if self._model.G.number_of_edges() == 0:
+            self._view.show_alert("Devi creare il grafo.")
+            return None
+
+        try:
+            soglia = float(self._view.txt_soglia.value)
+        except (ValueError, TypeError):
+            self._view.show_alert("Errore nell'inserimento della soglia.")
+            return None
+
+        min, max = self._model.get_edges_weight_min_max()
+        if soglia < min or soglia > max or min is None:
+            self._view.show_alert("Soglia fuori range.")
+            return None
+
+        return soglia
+
+    # Cammini Minimi: Entrambi Dijkstra - Recursive
+    """
+    def handle_cammino_minimo(self, e):
+        # Controlli Generali: handle_soglia
+        soglia = self.handle_soglia()
+        if soglia is None:
+            return
+
+        # Gestisco il cammino -> Update della View:
+        best_path, best_weigth = self._model.minimum_path_with_dijkstra(soglia)
+        
+        self._view.lista_visualizzazione_3.controls.clear()
+        if not best_path:
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text("Nessun cammino valido trovato (peso > soglia e almeno 2 archi): []")
+            )
+            self._view.page.update()
+            return
+
+        self._view.lista_visualizzazione_3.controls.append(
+            ft.Text(f"Cammino Minimo: ")
+        )
+        for arco in self._model.format_path_edges(best_path):
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text(f"Arco: {arco}")
+            )
+
+        self._view.page.update()
+
+    """
+    def handle_cammino_minimo(self, e):
+        # Controlli Generali: handle_soglia
+        soglia = self.handle_soglia()
+        if soglia is None:
+            return
+
+        # Gestisco il cammino -> Update della View:
+        best_path, best_weigth = self._model.minimum_path_with_recursion(soglia)
+
+        self._view.lista_visualizzazione_3.controls.clear()
+        if not best_path:
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text("Nessun cammino valido trovato (peso > soglia e almeno 2 archi): []")
+            )
+            self._view.page.update()
+            return
+
+        self._view.lista_visualizzazione_3.controls.append(
+            ft.Text(f"Cammino Minimo: ")
+        )
+        for arco in self._model.format_path_edges(best_path):
+            self._view.lista_visualizzazione_3.controls.append(
+                ft.Text(f"Arco: {arco}")
+            )
+
+        self._view.page.update()
+
+
+
+
+
+
+
+
 
